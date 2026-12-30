@@ -191,7 +191,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .device-alert{
   position:absolute;z-index:6;width:132px;height:132px;border-radius:50%;
   background:transparent;border:0;padding:0;transform:translate(-50%,-50%);
+  /* inert unless a report prompt/notification is actively waiting:
+     never intercept clicks or show a marking on other screens */
+  pointer-events:none;visibility:hidden;
 }
+.device-alert.active{pointer-events:auto;visibility:visible}
 .device-alert[hidden]{display:none}
 .device-alert .core{
   position:absolute;inset:41px;border-radius:50%;pointer-events:none;
@@ -529,6 +533,15 @@ function waitContinue(text){
 const BG_SIZE={w:853,h:1844};
 const DEVICE_POS={radio:{x:.897,y:.877},phone:{x:.278,y:.879}};
 let activeDevice=null;
+function hideDeviceAlert(){
+  deviceAlert.hidden=true;deviceAlert.classList.remove('active');
+  deviceAlert.onclick=null;activeDevice=null;
+}
+function showDeviceAlert(device,onClick,label){
+  activeDevice=device;deviceAlert.hidden=false;
+  deviceAlert.classList.add('active');deviceAlert.onclick=onClick;
+  deviceAlert.setAttribute('aria-label',label);positionDevice();
+}
 function positionDevice(){
   if(!activeDevice||deviceAlert.hidden)return;
   const vw=innerWidth,vh=innerHeight;
@@ -550,13 +563,12 @@ function waitPrompt(device,text){
     const b=el('div','prompt-text');b.dataset.action='prompt';
     b.append(el('span','dot'),el('span',null,text));
     const done=()=>{
-      clearActions();deviceAlert.hidden=true;deviceAlert.onclick=null;
-      activeDevice=null;suppressReportDing=true;resolve();
+      clearActions();hideDeviceAlert();
+      suppressReportDing=true;resolve();
     };
     actions.append(b);
-    activeDevice=device;deviceAlert.hidden=false;deviceAlert.onclick=done;
-    deviceAlert.setAttribute('aria-label',text);
-    positionDevice();ding();
+    showDeviceAlert(device,done,text);
+    ding();
     scrollChat();maybeFocus(deviceAlert);
   });
 }
@@ -598,19 +610,23 @@ function waitNotification(n){
     notification.append(bell,body);
     notification.hidden=false;stage.classList.add('has-notification');ding();
     const done=()=>{
-      notification.hidden=true;stage.classList.remove('has-notification');
-      deviceAlert.hidden=true;deviceAlert.onclick=null;activeDevice=null;
+      notification.hidden=true;notification.onclick=null;
+      stage.classList.remove('has-notification');
+      hideDeviceAlert();
       resolve();
     };
     notification.onclick=done;
     /* notification circle sits directly over the radio's star emblem */
-    activeDevice='radio';deviceAlert.hidden=false;deviceAlert.onclick=done;
-    deviceAlert.setAttribute('aria-label',n.prompt);
-    positionDevice();
+    showDeviceAlert('radio',done,n.prompt);
     maybeFocus(notification);
   });
 }
 function openSheet(title,sub){
+  /* a sheet is never a report prompt: no device marking, no leftover
+     notification overlay intercepting clicks over the sheet */
+  hideDeviceAlert();
+  notification.hidden=true;notification.onclick=null;
+  stage.classList.remove('has-notification');
   sheetHead.innerHTML='';sheetBody.innerHTML='';sheetFoot.innerHTML='';
   const h=el('h2',null,title.replace(/^~/,''));h.id='sheetTitle';
   if(title.startsWith('~'))h.className='sr-only';
@@ -633,12 +649,12 @@ function resetScreen(name){
   srTitle.textContent=name;
   hero.hidden=true;panel.hidden=false;stage.classList.remove('hero-mode','has-notification');
   chat.innerHTML='';clearActions();clearReports();closeSheet();
-  deviceAlert.hidden=true;notification.hidden=true;chat.scrollTop=0;
+  hideDeviceAlert();notification.hidden=true;notification.onclick=null;chat.scrollTop=0;
 }
 function showHero(build,label){
   srTitle.textContent=label;hero.setAttribute('aria-label',label);
   panel.hidden=true;hero.hidden=false;stage.classList.add('hero-mode');
-  deviceAlert.hidden=true;notification.hidden=true;closeSheet();clearReports();
+  hideDeviceAlert();notification.hidden=true;notification.onclick=null;closeSheet();clearReports();
   hero.innerHTML='';build(hero);
 }
 /* ================= flow ================= */
