@@ -512,9 +512,10 @@ function waitContinue(text){
     row.append(b);actions.append(row);scrollChat();maybeFocus(b);
   });
 }
-/* device anchors in the background image (853x1844, cover) */
+/* device anchors: center of the star emblem on each device in the
+   background image (853x1844, cover) */
 const BG_SIZE={w:853,h:1844};
-const DEVICE_POS={radio:{x:.885,y:.88},phone:{x:.215,y:.885}};
+const DEVICE_POS={radio:{x:.897,y:.877},phone:{x:.278,y:.879}};
 let activeDevice=null;
 function positionDevice(){
   if(!activeDevice||deviceAlert.hidden)return;
@@ -523,8 +524,11 @@ function positionDevice(){
   const rw=BG_SIZE.w*scale,rh=BG_SIZE.h*scale;
   const a=DEVICE_POS[activeDevice];
   const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
-  deviceAlert.style.left=clamp((vw-rw)/2+a.x*rw,66,vw-66)+'px';
-  deviceAlert.style.top=clamp((vh-rh)/2+a.y*rh,66,vh-66)+'px';
+  /* Center the circle exactly on the star; only clamp enough to keep the
+     core on screen when the device is cropped out (e.g. desktop), so the
+     rings may overflow the edge instead of shifting beside the star. */
+  deviceAlert.style.left=clamp((vw-rw)/2+a.x*rw,24,Math.max(24,vw-24))+'px';
+  deviceAlert.style.top=clamp((vh-rh)/2+a.y*rh,66,Math.max(66,vh-66))+'px';
 }
 addEventListener('resize',positionDevice);
 function waitPrompt(device,text){
@@ -581,9 +585,16 @@ function waitNotification(n){
       el('div','n-sub',n.sub),el('div','n-prompt',n.prompt));
     notification.append(bell,body);
     notification.hidden=false;stage.classList.add('has-notification');ding();
-    notification.onclick=()=>{
-      notification.hidden=true;stage.classList.remove('has-notification');resolve();
+    const done=()=>{
+      notification.hidden=true;stage.classList.remove('has-notification');
+      deviceAlert.hidden=true;deviceAlert.onclick=null;activeDevice=null;
+      resolve();
     };
+    notification.onclick=done;
+    /* notification circle sits directly over the radio's star emblem */
+    activeDevice='radio';deviceAlert.hidden=false;deviceAlert.onclick=done;
+    deviceAlert.setAttribute('aria-label',n.prompt);
+    positionDevice();
     maybeFocus(notification);
   });
 }
