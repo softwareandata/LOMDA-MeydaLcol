@@ -165,14 +165,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .choice.wide{flex:1 1 100%;text-align:center}
 .continue-row{display:flex;justify-content:flex-start}
 .continue-row .btn-primary{padding:11px 34px;min-height:48px;font-size:16px}
-.prompt-btn{
+.prompt-text{
   align-self:center;display:inline-flex;align-items:center;gap:10px;
   background:rgba(6,38,56,.72);color:#fff;border:1px solid rgba(103,232,249,.4);
   border-radius:999px;padding:11px 24px;min-height:48px;font-size:16px;font-weight:300;
-  transition:background .15s,border-color .15s;
+  cursor:default;pointer-events:none;user-select:none;
 }
-.prompt-btn:hover{background:rgba(11,58,82,.85);border-color:var(--cyan)}
-.prompt-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);flex:0 0 auto;animation:blink 1.1s infinite}
+.prompt-text .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);flex:0 0 auto;animation:blink 1.1s infinite}
 .answer-form{display:flex;gap:10px;align-items:stretch}
 .answer-form input{
   flex:1;min-width:0;background:var(--bubble);border:1px solid var(--bubble-border);
@@ -377,7 +376,7 @@ html.fast *,html.fast *::before,html.fast *::after{animation:none !important;tra
   .device-alert .ring{animation:none;opacity:.55;transform:scale(.68)}
   .device-alert .ring:nth-child(3){transform:scale(.88);opacity:.35}
   .device-alert .ring:nth-child(4){transform:scale(.48);opacity:.75}
-  .prompt-btn .dot{animation:none}
+  .prompt-text .dot{animation:none}
 }
 </style>
 </head>
@@ -534,18 +533,18 @@ addEventListener('resize',positionDevice);
 function waitPrompt(device,text){
   return new Promise(resolve=>{
     clearActions();
-    const b=el('button','prompt-btn');b.type='button';b.dataset.action='prompt';
+    /* Prompt is plain, non-interactive text; only the device receives the report. */
+    const b=el('div','prompt-text');b.dataset.action='prompt';
     b.append(el('span','dot'),el('span',null,text));
     const done=()=>{
       clearActions();deviceAlert.hidden=true;deviceAlert.onclick=null;
       activeDevice=null;suppressReportDing=true;resolve();
     };
-    b.onclick=done;
     actions.append(b);
     activeDevice=device;deviceAlert.hidden=false;deviceAlert.onclick=done;
     deviceAlert.setAttribute('aria-label',text);
     positionDevice();ding();
-    scrollChat();maybeFocus(b);
+    scrollChat();maybeFocus(deviceAlert);
   });
 }
 function waitAnswer(){
