@@ -613,17 +613,39 @@ function outlineLine(text){
 }
 
 /* ---------- sound: WhatsApp-like notification ding via WebAudio ---------- */
-let soundOn=true,audioCtx=null,suppressReportDing=false;
+let soundOn=true,audioCtx=null,suppressReportDing=false,audioUnlocked=false;
 function ensureAudio(){
   if(!audioCtx){
     try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){audioCtx=null}
   }
+  if(audioCtx&&!audioUnlocked){
+    /* silent buffer inside the user gesture unlocks audio on iOS/Safari */
+    try{
+      const src=audioCtx.createBufferSource();
+      src.buffer=audioCtx.createBuffer(1,1,22050);
+      src.connect(audioCtx.destination);src.start(0);
+      audioUnlocked=true;
+    }catch(e){}
+  }
   if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
 }
 addEventListener('pointerdown',ensureAudio);
 addEventListener('keydown',ensureAudio);
 function ding(){
-  if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+  if(!soundOn)return;
+  ensureAudio();
+  if(!audioCtx)return;
+  if(audioCtx.state!=='running'){
+    /* first message can arrive while resume() is still pending: play as
+       soon as the context unlocks instead of dropping the ding */
+    audioCtx.resume().then(()=>{if(soundOn)playDing()}).catch(()=>{});
+    return;
+  }
+  playDing();
+}
+function playDing(){
+  if(!audioCtx||audioCtx.state!=='running')return;
   const t=audioCtx.currentTime;
   const gain=audioCtx.createGain();
   gain.gain.setValueAtTime(0,t);
@@ -844,7 +866,7 @@ async function opening(){
       const t=el('div','hero-line','לומדת מידע לכל');
       const s=outlineLine('איך לעבוד עם אנליסט');
       const b=el('button','btn-primary','התחל/י לומדה');b.type='button';b.dataset.action='start';
-      b.onclick=resolve;
+      b.onclick=()=>{ensureAudio();resolve()};
       h.append(t,s,b);maybeFocus(b);
     },'מסך פתיחה');
   });
