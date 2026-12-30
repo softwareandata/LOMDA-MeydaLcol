@@ -508,7 +508,7 @@ function waitContinue(text){
     clearActions();
     const row=el('div','continue-row');
     const b=el('button','btn-primary',text||'המשך');b.type='button';b.dataset.action='continue';
-    b.onclick=()=>{clearActions();resolve()};
+    b.onclick=()=>{clearActions();clearReports();resolve()};
     row.append(b);actions.append(row);scrollChat();maybeFocus(b);
   });
 }
@@ -602,7 +602,7 @@ function sheetCloseBtn(onClose){
 function sheetContinue(onClick){
   sheetFoot.innerHTML='';
   const b=el('button','btn-primary','המשך');b.type='button';b.dataset.action='sheet-continue';
-  b.onclick=onClick;sheetFoot.append(b);return b;
+  b.onclick=()=>{clearReports();onClick()};sheetFoot.append(b);return b;
 }
 function closeSheet(){sheet.hidden=true;sheetHead.innerHTML='';sheetBody.innerHTML='';sheetFoot.innerHTML=''}
 
@@ -660,7 +660,6 @@ async function screen3(){
 }
 async function screen4(){
   resetScreen('מסך 4');
-  showReport('“4”',{big:true});
   await sayAll([
     'מידע נוצר כשאתה מוסיף לנתון פרטים שעוזרים להבין אותו.',
     'מי דיווח, מה נצפה, איפה ומתי.',
