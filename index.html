@@ -317,6 +317,18 @@ button.card:hover{border-color:rgba(103,232,249,.65)}
 }
 .option:hover{border-color:var(--cyan2)}
 .option.selected{border-color:var(--primary);background:#d8f3fc;font-weight:700}
+.option.wrong{border-color:#e5484d;background:#fdecec;color:#8c1d18}
+.option.correct{border-color:#1f9d63;background:#e3f6ec;color:#0d5c38;font-weight:700}
+.option.correct::after{content:'✓';float:left;font-weight:900;color:#1f9d63}
+@keyframes option-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(6px)}40%{transform:translateX(-6px)}60%{transform:translateX(4px)}80%{transform:translateX(-4px)}}
+.option.shake{animation:option-shake .35s}
+.scenario-feedback{
+  display:none;margin-top:12px;padding:12px 16px;border-radius:14px;
+  text-align:center;font-weight:800;font-size:17px;line-height:1.5;
+}
+.scenario-feedback.show{display:block}
+.scenario-feedback.good{background:#e3f6ec;color:#0d5c38;border:2px solid #1f9d63}
+.scenario-feedback.bad{background:#fdecec;color:#8c1d18;border:2px solid #e5484d}
 
 /* ---------- responsive ---------- */
 @media (min-width:700px){
@@ -332,7 +344,8 @@ button.card:hover{border-color:rgba(103,232,249,.65)}
   .chat{padding-inline:max(18px,calc((100% - 760px)/2))}
   .actions{padding-inline:max(16px,calc((100% - 760px)/2))}
   .cards.wide-cards{grid-template-columns:repeat(3,1fr)}
-  .options{max-width:760px;margin-inline:auto}
+  .options,.scenario-feedback{max-width:760px;margin-inline:auto}
+  .scenario-feedback{margin-top:12px}
   .scenario-head,.scenario-q{max-width:760px;margin-inline:auto}
   .scenario-head{margin-bottom:13px}.scenario-q{margin-bottom:13px}
 }
@@ -837,21 +850,39 @@ async function screen13(){
     q.append(el('span',null,'התקבלו ארבע הודעות כמעט זהות בתוך שתי דקות. כולן מפנות לאותו מקור ראשוני ואינן מציגות פרטים נוספים.'),
       el('b',null,'מה נכון לעשות?'));
     const opts=el('div','options');
+    const feedback=el('div','scenario-feedback');feedback.setAttribute('aria-live','polite');
     const cont=sheetContinue(()=>{closeSheet();resolve()});
     cont.disabled=true;
+    let solved=false;
     ['להתייחס אליהן כאל ארבעה אישורים נפרדים.',
      'לבדוק את המקור הראשוני ולחפש אימות עצמאי.',
-     'להעביר את כולן כהוכחה'].forEach(text=>{
+     'להעביר את כולן כהוכחה'].forEach((text,i)=>{
       const o=el('button','option',text);o.type='button';o.dataset.option=text;
       o.setAttribute('aria-pressed','false');
       o.onclick=()=>{
+        if(solved)return;
         opts.querySelectorAll('.option').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});
         o.classList.add('selected');o.setAttribute('aria-pressed','true');
-        cont.disabled=false;
+        if(i===1){
+          solved=true;
+          o.classList.remove('wrong');o.classList.add('correct');
+          feedback.textContent='כל הכבוד!';
+          feedback.className='scenario-feedback show good';
+          cont.disabled=false;
+          feedback.scrollIntoView({block:'nearest'});
+          maybeFocus(cont);
+        }else{
+          o.classList.add('wrong');
+          o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake');
+          feedback.textContent='נסה שוב';
+          feedback.className='scenario-feedback show bad';
+          cont.disabled=true;
+          feedback.scrollIntoView({block:'nearest'});
+        }
       };
       opts.append(o);
     });
-    sheetBody.append(head,q,opts);
+    sheetBody.append(head,q,opts,feedback);
     maybeFocus(opts.querySelector('button'));
   });
 }
