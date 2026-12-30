@@ -767,7 +767,7 @@ async function screen10(){
         if(card.classList.contains('visited'))return;
         card.classList.add('visited');card.setAttribute('aria-expanded','true');
         if(++visited===STATIONS.length){
-          const b=sheetContinue(finish);sheetCloseBtn(finish);maybeFocus(b);
+          const b=sheetContinue(finish);maybeFocus(b);
           sheetBody.scrollTo({top:sheetBody.scrollHeight,behavior:reduced?'auto':'smooth'});
         }
       };
