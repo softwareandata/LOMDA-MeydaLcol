@@ -247,7 +247,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 
 /* ---------- notification card ---------- */
 .notification{
-  position:absolute;z-index:20;top:max(10px,env(safe-area-inset-top));left:calc(50% - 30px);
+  position:absolute;z-index:50;top:max(10px,env(safe-area-inset-top));left:calc(50% - 30px);
   transform:translateX(-50%);width:min(calc(94vw - 60px),560px);
   display:flex;gap:13px;align-items:flex-start;text-align:right;
   background:rgba(6,32,48,.96);border:1px solid rgba(103,232,249,.5);
@@ -269,7 +269,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 
 /* ---------- light sheet with cards ---------- */
 .sheet{
-  position:absolute;z-index:15;left:50%;transform:translateX(-50%);
+  position:absolute;z-index:45;left:50%;transform:translateX(-50%);
   width:var(--panel-w);top:15dvh;bottom:15dvh;
   background:var(--light);color:#06324a;border-radius:24px;
   box-shadow:0 22px 64px rgba(0,0,0,.6);
@@ -308,11 +308,37 @@ button.card:hover{border-color:rgba(103,232,249,.65)}
   border-top:1px solid rgba(103,232,249,.35);padding-top:8px;margin-top:3px;
 }
 .card.visited{border-color:rgba(103,232,249,.8)}
-.card.visited .c-hint{display:none}
 .card.visited .c-detail{display:block}
+.stations-counter{
+  text-align:center;font-weight:700;color:#00384f;font-size:15px;margin:0 0 12px;
+}
 .card .check{display:none;color:var(--cyan);font-weight:800}
 .card.visited .check{display:inline}
 .card .c-example{color:var(--cyan);font-size:13.5px;line-height:1.55}
+/* screen 13 warning cards: static info, clearly non-clickable —
+   flat dark-blue cards in the blue-white design line (no orange),
+   light-blue accent edge, warning icon, number and tag */
+.cards.warning-cards{grid-template-columns:1fr;gap:12px;max-width:760px;margin-inline:auto}
+.card.warning-card{
+  flex-direction:row;align-items:flex-start;gap:14px;cursor:default;
+  border:1px solid rgba(54,184,217,.4);border-inline-start:5px solid var(--primary);
+  box-shadow:none;
+}
+.card.warning-card .warn-icon{
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--primary);background:rgba(54,184,217,.12);
+  color:var(--primary);font-size:20px;line-height:1;
+}
+.card.warning-card .warn-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.card.warning-card .warn-meta{display:flex;align-items:center;gap:10px}
+.card.warning-card .num{color:var(--primary)}
+.card.warning-card .warn-tag{
+  background:rgba(54,184,217,.16);color:#dff5fd;
+  border:1px solid rgba(54,184,217,.55);border-radius:999px;
+  padding:2px 11px;font-size:12px;font-weight:700;line-height:1.5;
+}
+.card.warning-card .c-title{font-size:17px;color:#fff}
+.card.warning-card .c-hint{color:#b9dcea;font-size:14px}
 .cards .card:last-child:nth-child(5){grid-column:1/-1}
 .scenario-head{
   background:var(--card);color:#fff;border-radius:18px;padding:15px 18px;margin-bottom:13px;line-height:1.55;
@@ -542,7 +568,7 @@ soundToggle.onclick=()=>{
 
 function addMsg(who,text){
   const m=el('div','msg '+who);
-  m.append(el('div','sender',who==='hila'?'הילה אנליסטית':'אתה'),el('div','bubble',text));
+  m.append(el('div','sender',who==='hila'?'הילה אנליסטית':'את/ה'),el('div','bubble',text));
   chat.append(m);scrollChat();
   if(who==='hila')ding();
   return m;
@@ -636,7 +662,7 @@ function waitAnswer(){
     clearActions();
     const form=el('form','answer-form');
     const input=document.createElement('input');
-    input.type='text';input.placeholder='הקלד תשובה';input.setAttribute('aria-label','הקלד תשובה');
+    input.type='text';input.placeholder='הקלד/י תשובה';input.setAttribute('aria-label','הקלד/י תשובה');
     input.autocomplete='off';input.required=true;
     const send=el('button','send-btn');send.type='submit';send.disabled=true;
     send.setAttribute('aria-label','שליחה');
@@ -722,7 +748,7 @@ async function opening(){
     showHero(h=>{
       const t=el('div','hero-line','לומדת מידע לכל');
       const s=outlineLine('איך לעבוד עם אנליסט');
-      const b=el('button','btn-primary','התחל לומדה');b.type='button';b.dataset.action='start';
+      const b=el('button','btn-primary','התחל/י לומדה');b.type='button';b.dataset.action='start';
       b.onclick=resolve;
       h.append(t,s,b);maybeFocus(b);
     },'מסך פתיחה');
@@ -731,18 +757,18 @@ async function opening(){
 async function screen1(){
   resetScreen('מסך 1');
   await say('היי , אני פה לעזור לך לעבור את הלומדה ולהבין איך לעבוד עם אנליסט');
-  await waitChoice('בחר מה לכתוב',['מעולה !','בואי נתחיל!']);
+  await waitChoice('בחר/י מה לכתוב',['מעולה !','בואי נתחיל!']);
   await delay(900);
 }
 async function screen2(){
   resetScreen('מסך 2');
   await sayAll([
-    'לפני שאתה מנתח אירוע, חשוב שתדע להבדיל בין נתון, מידע וידע.',
+    'לפני שאת/ה מנתח/ת אירוע, חשוב שתדע/י להבדיל בין נתון, מידע וידע.',
     'מתחילים בפרט בודד, מוסיפים לו הקשר, ואז בודקים מה אפשר להבין ממנו ולעשות.',
     'נתון הוא פרט אחד בלי הקשר: מספר, מילה, שעה או סימון על מפה.',
     'הוא לא אומר לך מה קרה או מה צריך לעשות. הוא רק נקודת התחלה .'
   ]);
-  await waitPrompt('radio','לחץ על מכשיר הקשר לקבלת הדיווח');
+  await waitPrompt('radio','לחץ/י על מכשיר הקשר לקבלת הדיווח');
 }
 async function screen3(){
   resetScreen('מסך 3');
@@ -759,17 +785,17 @@ async function screen3(){
 async function screen4(){
   resetScreen('מסך 4');
   await sayAll([
-    'מידע נוצר כשאתה מוסיף לנתון פרטים שעוזרים להבין אותו.',
+    'מידע נוצר כשאת/ה מוסיף/ה לנתון פרטים שעוזרים להבין אותו.',
     'מי דיווח, מה נצפה, איפה ומתי.',
     'עכשיו התמונה ברורה יותר, אבל עדיין לא בטוח שאפשר להסיק ממנה מסקנה .'
   ]);
-  await waitPrompt('radio','לחץ על מכשיר הקשר לקבלת הדיווח');
+  await waitPrompt('radio','לחץ/י על מכשיר הקשר לקבלת הדיווח');
 }
 async function screen5(){
   resetScreen('מסך 5');
   showReport('“בשעה 08:00 התקבל דיווח על ארבעה כלי רכב שחצו את ציר הגישה באזור הצפוני.”');
   await sayAll([
-    'עכשיו יש לך שעה, כמות, סוג אירוע ומיקום. אבל האם מדובר באירוע חריג?',
+    'עכשיו יש לך שעה, כמות, סוג אירוע ומיקום, אבל לא ידוע אם מדובר באירוע חריג.',
     'כדי לדעת, צריך להשוות לדיווחים קודמים ולבדוק את ההקשר.'
   ]);
   await waitContinue();
@@ -778,9 +804,9 @@ async function screen6(){
   resetScreen('מסך 6');
   await sayAll([
     'ידע הוא מידע שבדקת, השווית וניתחת, עד שהגעת למסקנה שאפשר לפעול לפיה.',
-    'המסקנה לא חייבת להיות סופית: אם יגיע מידע חדש, יכול להיות שתצטרך לעדכן אותה.'
+    'המסקנה לא חייבת להיות סופית: אם יגיע מידע חדש, יכול להיות שתצטרך/י לעדכן אותה.'
   ]);
-  await waitPrompt('phone','לחץ על הטלפון לקבלת הדיווח');
+  await waitPrompt('phone','לחץ/י על הטלפון לקבלת הדיווח');
 }
 async function screen7(){
   resetScreen('מסך 7');
@@ -803,11 +829,11 @@ async function screen8(){
 }
 async function screen9(){
   resetScreen('מסך 9');
-  await waitPrompt('radio','לחץ על מכשיר הקשר לקבלת הדיווח');
+  await waitPrompt('radio','לחץ/י על מכשיר הקשר לקבלת הדיווח');
   showReport('“בשעה 14:00 נצפו שלושה כלי רכב ליד השער המזרחי.”');
   await delay(600);
   await say('איך נכון לסווג אותו?');
-  const answer=await waitChoice('בחר תשובה',['נתון','מידע','ידע']);
+  const answer=await waitChoice('בחר/י תשובה',['נתון','מידע','ידע']);
   await delay(500);
   const feedback={
     'מידע':['נכון מאוד! זה מידע.',
@@ -822,7 +848,7 @@ async function screen9(){
 }
 const STATIONS=[
   ['01','מי מסר את המידע?','האם זה מקור מוכר, ומה הנסיון והתפקיד שלו?','הדיווח נמסר על ידי גורם שאינו מזוהה, ולא ידוע מה הניסיון שלו.'],
-  ['02','מה בדיוק נטען?','הפרד בין מה שנצפה לבין פרשנות של המדווח.','המדווח טוען שראה כלי רכב, אך מוסיף שהם “כנראה התכוננו לפעילות חריגה”.'],
+  ['02','מה בדיוק נטען?','הפרד/י בין מה שנצפה לבין פרשנות של המדווח.','המדווח טוען שראה כלי רכב, אך מוסיף שהם “כנראה התכוננו לפעילות חריגה”.'],
   ['03','איפה האירוע התרחש?','האם יש מיקום מדויק שאפשר לבדוק?','המדווח ציין רק “באזור הציר” ללא נקודה מדויקת.'],
   ['04','מתי האירוע קרה ומתי הדיווח התקבל?','פעם גדול בין הזמנים יכול להיות חשוב.','האירוע התרחש לפני שלושה ימים, אך הדיווח התקבל רק היום.'],
   ['05','למה המקור מוסר את המידע?','יש לו אינטרסט להציג את הדברים בצורה מסויימת?','בבדיקה התברר שלמדווח יש מחלוקת אישית עם אחד הגורמים המעורבים באזור.']
@@ -832,16 +858,18 @@ async function screen10(){
   await sayAll([
     'בחמ״ל מגיעים אליך דיווחים ממקורות שונים, ולפעמים כמה דיווחים חוזרים על אותו מידע.',
     'התפקיד שלך הוא לא לקבל כל דיווח כמו שהוא, אלא לבדוק מי עומד מאחוריו, מה בדיוק נטען והאם יש דרך לאמת את הדברים.',
-    'לפני שאתה מסתמך על דיווח, עצור ועבור על חמש שאלות. הן יעזרו לך לזהות מה חסר ומה עוד צריך לבדוק.'
+    'לפני שאת/ה מסתמך/ת על דיווח, עצור/י ועבור/י על חמש שאלות. הן יעזרו לך לזהות מה חסר ומה עוד צריך לבדוק.'
   ]);
   await waitNotification({
     kicker:'דיווח מהשטח נכנס',title:'התקבל דיווח על אירוע חריג',
     sub:'לפני שמסתמכים על הדיווח, צריך לבדוק אותו.',
-    prompt:'לחץ על ההתראה לקבלת הדיווח'
+    prompt:'לחץ/י על ההתראה לקבלת הדיווח'
   });
   await new Promise(resolve=>{
-    openSheet('לחץ על כל התחנה כדי לגלות את הפרטים');
-    const grid=el('div','cards');sheetBody.append(grid);
+    openSheet('לחץ/י על כל התחנה כדי לגלות את הפרטים');
+    const counter=el('div','stations-counter','נבדקו 0 מתוך '+STATIONS.length);
+    counter.setAttribute('aria-live','polite');
+    const grid=el('div','cards');sheetBody.append(counter,grid);
     let visited=0;
     const finish=()=>{closeSheet();resolve()};
     STATIONS.forEach(([num,title,hint,detail])=>{
@@ -853,7 +881,8 @@ async function screen10(){
       card.onclick=()=>{
         if(card.classList.contains('visited'))return;
         card.classList.add('visited');card.setAttribute('aria-expanded','true');
-        if(++visited===STATIONS.length){
+        counter.textContent='נבדקו '+(++visited)+' מתוך '+STATIONS.length;
+        if(visited===STATIONS.length){
           const b=sheetContinue(finish);maybeFocus(b);
           sheetBody.scrollTo({top:sheetBody.scrollHeight,behavior:reduced?'auto':'smooth'});
         }
@@ -866,7 +895,7 @@ async function screen10(){
 async function screen11(){
   resetScreen('מסך 11');
   await say('לאחר שבדקת את חמשת המרכיבים, הגיע הזמן להחליט.');
-  const answer=await waitChoice('בחר תשובה',['אמין','לא אמין']);
+  const answer=await waitChoice('בחר/י תשובה',['אמין','לא אמין']);
   await delay(500);
   await sayAll([answer==='לא אמין'?'כל הכבוד!':'טעות.',
     'חסרים בדיווח פרטים חשובים ויש בו כמה סימני אזהרה. לכן חשוב לבדוק ולהצליב את המידע לפני שמסתמכים עליו.']);
@@ -875,10 +904,10 @@ async function screen11(){
 async function screen12(){
   resetScreen('מסך 12');
   await sayAll([
-    'אל תסתמך על מקור אחד בלבד, גם אם הוא נשמע משכנע.',
-    'בדוק את המידע מול כמה מקורות שבאמת אספו אותו בנפרד.'
+    'אל תסתמך/י על מקור אחד בלבד, גם אם הוא נשמע משכנע.',
+    'בדוק/י את המידע מול כמה מקורות שבאמת אספו אותו בנפרד.'
   ]);
-  await waitPrompt('radio','לחץ על מכשיר הקשר לקבלת הדיווח');
+  await waitPrompt('radio','לחץ/י על מכשיר הקשר לקבלת הדיווח');
   for(let i=0;i<3;i++){
     showReport('"זוהתה תנועה חריגה באזור הציר"',{stack:true});
     await delay(750);
@@ -888,14 +917,14 @@ async function screen12(){
     el('span',null,'בדקת את מקור הדיווחים וגילית ששלוש הקבוצות העתיקו את ההודעה מאותו גורם.'));
   chat.append(c);scrollChat();await delay(700);
   await say('כמה מקורות עצמאיים עומדים מאחורי המידע?');
-  const answer=await waitChoice('בחר תשובה',['1','2','3']);
+  const answer=await waitChoice('בחר/י תשובה',['1','2','3']);
   await delay(500);
   await sayAll([answer==='1'?'כל הכבוד!':'טעות.',
     'מספר הפרסומים לא קובע. מה שחשוב הוא כמה מקורות אספו את המידע באופן עצמאי.']);
   await waitNotification({
     kicker:'דיווח מהשטח נכנס',title:'התקבל דיווח על אירוע חריג',
     sub:'לפני שמסתמכים על דיווח, חשוב לזהות סימנים שצריכים לגרום לך לעצור ולבדוק אותו לעומק.',
-    prompt:'לחץ על ההתראה לקבלת הדיווח'
+    prompt:'לחץ/י על ההתראה לקבלת הדיווח'
   });
 }
 const WARNINGS=[
@@ -908,11 +937,16 @@ const WARNINGS=[
 async function screen13(){
   resetScreen('מסך 13');
   await new Promise(resolve=>{
-    openSheet('חמש נורות אזהרה');
-    const grid=el('div','cards');sheetBody.append(grid);
+    openSheet('חמש נורות אזהרה','סימנים שצריכים לגרום לך לעצור ולבדוק את הדיווח');
+    const grid=el('div','cards warning-cards');sheetBody.append(grid);
     WARNINGS.forEach(([num,title,hint])=>{
-      const card=el('div','card');
-      card.append(el('span','num',num),el('span','c-title',title),el('span','c-hint',hint));
+      const card=el('div','card warning-card');
+      const icon=el('span','warn-icon','⚠');icon.setAttribute('aria-hidden','true');
+      const meta=el('span','warn-meta');
+      meta.append(el('span','num',num),el('span','warn-tag','נורת אזהרה'));
+      const main=el('div','warn-main');
+      main.append(meta,el('span','c-title',title),el('span','c-hint',hint));
+      card.append(icon,main);
       grid.append(card);
     });
     const b=sheetContinue(resolve);maybeFocus(b);
@@ -969,11 +1003,11 @@ async function screen14(){
     'גם מידע אמין עלול להתפרש לא נכון בגלל רושם ראשוני או דעות קיימות.',
     'עובדה ניתנת לאימות, בעוד דעה היא פרשנות אישית. לפעמים משפט משלב בין השתיים, ולכן חשוב להבחין ביניהן.'
   ]);
-  await waitPrompt('phone','לחץ על הטלפון לקבלת הדיווח');
+  await waitPrompt('phone','לחץ/י על הטלפון לקבלת הדיווח');
   showReport('“בשעה 11:20 התקבלו שש קריאות חריגות בקשר, ולכן ברור שהמצב יוצא משליטה”',{side:'phone'});
   await delay(600);
   await say('איזה חלק הוא עובדה ואיזה חלק הוא דעה או פרשנות?');
-  const answer=await waitChoice('בחר תשובה',[
+  const answer=await waitChoice('בחר/י תשובה',[
     'כל המשפט הוא עובדה',
     'מספר הקריאות והשעה הם עובדה, “המצב יוצא משליטה” הוא פרשנות',
     'כל המשפט הוא דעה'
@@ -987,22 +1021,22 @@ async function screen15(){
   resetScreen('מסך 15');
   await sayAll([
     'אחרי שגיבשת דעה, קל לחפש בעיקר מידע שמחזק אותה ולהתעלם ממידע שסותר אותה, זו הטיית אישוש.',
-    'כדי להימנע מזה, שאל את עצמך: האם בדקתי גם מידע שסותר את מה שאני חושב? האם ניסיתי להבין אם יש הסבר אחר למה שקרה?',
-    'שים לב: דיווח חריג לא תמיד מייצג את התמונה, והמידע הראשון ששמעת עלול להשפיע על הפרשנות שלך להמשך.'
+    'כדי להימנע מזה, שאל/י את עצמך: האם בדקתי גם מידע שסותר את מה שאני חושב/ת? האם ניסיתי להבין אם יש הסבר אחר למה שקרה?',
+    'שים/י לב: דיווח חריג לא תמיד מייצג את התמונה, והמידע הראשון ששמעת עלול להשפיע על הפרשנות שלך להמשך.'
   ]);
   await waitContinue();
 }
 const RECOMMENDATION=[
-  ['01','מה אתה מציע?','המלצה ברורה שאפשר לפעול לפיה','דוגמא: מומלץ לתגבר את המעקב באזור.'],
+  ['01','מה את/ה מציע/ה?','המלצה ברורה שאפשר לפעול לפיה','דוגמא: מומלץ לתגבר את המעקב באזור.'],
   ['02','על סמך מה?','איזה נתונים, דיווחים או בדיקות תומכים בהמלצה?','דוגמא: המלצה מבוססת על דיווחים שהתקבלו ונבדקו.'],
-  ['03','עד כמה אתה בטוח?','מה רמת הביטחון שלך ומה עדיין לא נבדק?','דוגמא:רמת הביטחון בינונית. טרם התקבל אימות נוסף']
+  ['03','עד כמה את/ה בטוח/ה?','מה רמת הביטחון שלך ומה עדיין לא נבדק?','דוגמא:רמת הביטחון בינונית. טרם התקבל אימות נוסף']
 ];
 async function screen16(){
   resetScreen('מסך 16');
   await waitNotification({
-    kicker:'נכנסה משימה חדשה',title:'כתוב המלצה',
-    sub:'לא תמיד למקבל ההחלטה יש זמן לעבור על כל המידע. התפקיד שלך הוא להציג לו מה כדאי לעשות, על סמך מה, ועד כמה אתה בטוח במסקנה.',
-    prompt:'לחץ על ההתראה למסמך ההמלצה'
+    kicker:'נכנסה משימה חדשה',title:'כתוב/י המלצה',
+    sub:'לא תמיד למקבל ההחלטה יש זמן לעבור על כל המידע. התפקיד שלך הוא להציג לו מה כדאי לעשות, על סמך מה, ועד כמה את/ה בטוח/ה במסקנה.',
+    prompt:'לחץ/י על ההתראה למסמך ההמלצה'
   });
   await new Promise(resolve=>{
     openSheet('איך כותבים מסמך המלצה');
@@ -1020,7 +1054,7 @@ async function screen16(){
   await sayAll([
     'כל הכבוד, השלמת את הלומדה!',
     'במהלך הלמידה למדת לבדוק דיווחים, להעריך את אמינות המקורות, להבחין בין עובדות לדעות ולזהות הטיות שעלולות להשפיע על הניתוח שלך.',
-    'זכור: מידע טוב הוא לא רק מידע שאוספים, אלא מידע שבודקים, מנתחים ומציגים בצורה ברורה. בסופו של דבר, המטרה היא להעביר המלצה מבוססת שתאפשר לקבל החלטה נכונה.'
+    'זכור/י: מידע טוב הוא לא רק מידע שאוספים, אלא מידע שבודקים, מנתחים ומציגים בצורה ברורה. בסופו של דבר, המטרה היא להעביר המלצה מבוססת שתאפשר לקבל החלטה נכונה.'
   ]);
   await waitContinue('המשך למסך סיום');
 }
@@ -1031,7 +1065,7 @@ async function ending(){
       const t=el('div','hero-line','לומדת מידע לכל');
       const c=el('div','credit','פותח ע”י סמל עדן מפתחת לומדה חטיבת בינה');
       const r=el('button','restart');r.type='button';
-      r.setAttribute('aria-label','התחל מחדש');r.dataset.action='restart';
+      r.setAttribute('aria-label','התחל/י מחדש');r.dataset.action='restart';
       r.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>';
       r.onclick=resolve;
       h.append(s,t,c,r);
