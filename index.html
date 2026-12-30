@@ -55,9 +55,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 }
 .hero .outline{
   font-weight:900;font-size:calc(var(--hero-size)*32/36);color:var(--primary);
+  line-height:1.18;width:100%;text-shadow:none;
 }
-@supports (-webkit-text-stroke:1px black){
-  .hero .outline{color:transparent;-webkit-text-stroke:1px #36b8d9;text-shadow:none}
+/* Figma strokeAlign is OUTSIDE: render the blue line as SVG text whose
+   stroke is masked by the filled glyph shape, so only the outer contour
+   (and counter outlines) show — no blue lines inside the letters, unlike
+   -webkit-text-stroke which paints on both sides of the glyph edge. */
+.hero .outline svg{display:block;width:100%;height:1.18em;overflow:visible}
+.hero .outline text{
+  font-family:inherit;font-weight:900;font-size:1em;letter-spacing:0;
+}
+.hero .outline .outline-stroke{
+  fill:none;stroke:#36b8d9;stroke-linejoin:round;
+  /* total width 2x the Figma 1px-at-32px stroke; the mask removes the
+     inner half, leaving a clean ~1px outer contour at phone size */
+  stroke-width:calc(var(--hero-size)/18);
 }
 .hero .credit{margin-top:18px;font-weight:300;font-size:clamp(12.5px,3.4vw,15px);color:#e6f6fc}
 .btn-primary{
@@ -452,6 +464,23 @@ addEventListener('keydown',e=>{if(e.key==='Tab')keyboardNav=true});
 function maybeFocus(el){if(keyboardNav&&el)el.focus({preventScroll:true})}
 function scrollChat(){requestAnimationFrame(()=>chat.scrollTo({top:chat.scrollHeight,behavior:reduced||FAST?'auto':'smooth'}))}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+/* outlined hero line (opening subtitle / ending line): SVG text with the
+   stroke masked by the glyph fill, giving a Figma-style outside-only
+   contour with a transparent interior over any background */
+let outlineSeq=0;
+function outlineLine(text){
+  const wrap=el('div','hero-line outline');
+  wrap.setAttribute('role','img');wrap.setAttribute('aria-label',text);
+  const id='outline-mask-'+(++outlineSeq);
+  wrap.innerHTML='<svg aria-hidden="true" focusable="false"><defs>'+
+    '<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-2000" y="-500" width="4000" height="1000">'+
+    '<rect x="-2000" y="-500" width="4000" height="1000" fill="#fff"/>'+
+    '<text x="50%" y="50%" dy=".36em" text-anchor="middle" fill="#000">'+text+'</text>'+
+    '</mask></defs>'+
+    '<text class="outline-stroke" x="50%" y="50%" dy=".36em" text-anchor="middle" mask="url(#'+id+')">'+text+'</text>'+
+    '</svg>';
+  return wrap;
+}
 
 /* ---------- sound: WhatsApp-like notification ding via WebAudio ---------- */
 let soundOn=true,audioCtx=null,suppressReportDing=false;
@@ -662,7 +691,7 @@ async function opening(){
   await new Promise(resolve=>{
     showHero(h=>{
       const t=el('div','hero-line','לומדת מידע לכל');
-      const s=el('div','hero-line outline','איך לעבוד עם אנליסט');
+      const s=outlineLine('איך לעבוד עם אנליסט');
       const b=el('button','btn-primary','התחל לומדה');b.type='button';b.dataset.action='start';
       b.onclick=resolve;
       h.append(t,s,b);maybeFocus(b);
@@ -965,7 +994,7 @@ async function screen16(){
 async function ending(){
   await new Promise(resolve=>{
     showHero(h=>{
-      const s=el('div','hero-line outline','סיימת בהצלחה את');
+      const s=outlineLine('סיימת בהצלחה את');
       const t=el('div','hero-line','לומדת מידע לכל');
       const c=el('div','credit','פותח ע”י סמל עדן מפתחת לומדה חטיבת בינה');
       const r=el('button','restart');r.type='button';
