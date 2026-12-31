@@ -849,8 +849,7 @@ function waitNotification(n){
     const bell=el('span','bell');
     bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
     /* Clear any leftover prompt pill / report bubbles from the previous
-       screen so nothing blue sits over the radio under the notification;
-       only the glow rings on the star remain. */
+       screen so nothing blue sits over the radio under the notification. */
     clearActions();clearReports();
     const body=el('span');
     body.append(el('span','kicker',n.kicker),el('div','n-title',n.title),
@@ -864,8 +863,14 @@ function waitNotification(n){
       resolve();
     };
     notification.onclick=done;
-    /* notification circle sits directly over the radio's star emblem */
-    showDeviceAlert('radio',done,n.prompt);
+    if(n.noGlow){
+      /* Screens 10/12 (user request): no glow rings over the radio star;
+         the notification card itself is the clickable element. */
+      hideDeviceAlert();
+    }else{
+      /* notification circle sits directly over the radio's star emblem */
+      showDeviceAlert('radio',done,n.prompt);
+    }
     maybeFocus(notification);
   });
 }
@@ -1026,7 +1031,7 @@ async function screen10(){
   await waitNotification({
     kicker:'דיווח מהשטח נכנס',title:'התקבל דיווח על אירוע חריג',
     sub:'לפני שמסתמכים על הדיווח, צריך לבדוק אותו.',
-    prompt:'לחץ/י על ההתראה לקבלת הדיווח'
+    prompt:'לחץ/י על ההתראה לקבלת הדיווח',noGlow:true
   });
   await new Promise(resolve=>{
     openSheet('לחץ/י על כל תחנה כדי לגלות את הפרטים');
@@ -1087,7 +1092,7 @@ async function screen12(){
   await waitNotification({
     kicker:'דיווח מהשטח נכנס',title:'התקבל דיווח על אירוע חריג',
     sub:'לפני שמסתמכים על דיווח, חשוב לזהות סימנים שצריכים לגרום לך לעצור ולבדוק אותו לעומק.',
-    prompt:'לחץ/י על ההתראה לקבלת הדיווח'
+    prompt:'לחץ/י על ההתראה לקבלת הדיווח',noGlow:true
   });
 }
 const WARNINGS=[
