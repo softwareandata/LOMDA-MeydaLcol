@@ -211,8 +211,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-o
 .report.big{font-weight:900;font-size:29px;padding:10px 26px}
 .report::after{
   content:"";position:absolute;left:var(--tail-x,50%);transform:translateX(-50%);
-  bottom:calc(-1 * var(--tail-len,12px));
-  border:10px solid transparent;border-top:var(--tail-len,12px) solid #fff;border-bottom:0;
+  /* overlap bubble bottom by 3px so tail never looks detached (radius/subpixel) */
+  bottom:calc(3px - var(--tail-len,12px));
+  border:10px solid transparent;border-top:calc(var(--tail-len,12px) + 3px) solid #fff;border-bottom:0;
 }
 /* stacked reports share one tail, on the bubble closest to the device */
 .report:not(:last-child)::after{display:none}
